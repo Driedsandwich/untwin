@@ -28,7 +28,7 @@ A *named* writer is an instruction that untwin saw trigger a first-write fault. 
 
 Subtracting each idle median lowers the count from 3,161 pages to 856, **72.9% fewer**. A second point, captured from a new machine and measured the same way, dropped from 3,137 to 833, or 73.4%. The trace above and three more traces of the plain `GET`s all attributed 2,303 pages to `lookupKey`. With the switch on, three of three traces attributed no pages to `lookupKey`. Most of the remaining pages came from the kernel copying and clearing memory. Starting any command creates some of those pages: three traces of `sleep 3` on the same point grew by 414 to 431 pages.
 
-![untwin page: two maps of guest memory, before and after. The pages first written by lookupKey are gone after the change.](docs/redis.png)
+[![untwin page: two maps of guest memory, before and after. The pages first written by lookupKey are gone after the change.](docs/redis.png)](https://driedsandwich.github.io/untwin/redis.html)
 
 `untwin page` draws this from the saved JSON as one HTML file.
 
@@ -56,7 +56,7 @@ Postgres 17, 40,000 `pgbench -S` transactions, which only run `SELECT`s. This ti
 
 Subtracting idle growth lowers the count from 37,414 pages (146 MiB) to 3,483, **90.7% fewer**. A second pair of points, from a new machine, dropped from 35,398 to 5,083, or 85.6%, and measured again from 35,570 to 4,315, or 87.9%. Both points of a pair come from one machine, and the forks before and after run the same seeded `pgbench` command. The forks of the second point start with the table and its index, 150 MiB, already in the shared buffers they inherit.
 
-These numbers come from one nested x86-64 test host running Virtax 0.1.26. The host was busy with other work at the time. Yours will differ, and `untwin compare` gives you your own. [examples/](examples/README.md) has the commands that build these machines, and [measurements/](measurements) has the reports behind these tables and a script that recomputes them. The three HTML pages are [docs/redis.html](docs/redis.html), [docs/python.html](docs/python.html) and [docs/postgres.html](docs/postgres.html).
+These numbers come from one nested x86-64 test host running Virtax 0.1.26. The host was busy with other work at the time. Yours will differ, and `untwin compare` gives you your own. [examples/](examples/README.md) has the commands that build these machines, and [measurements/](measurements) has the reports behind these tables and a script that recomputes them. The three HTML pages, also in [docs/](docs), are [redis.html](https://driedsandwich.github.io/untwin/redis.html), [python.html](https://driedsandwich.github.io/untwin/python.html) and [postgres.html](https://driedsandwich.github.io/untwin/postgres.html).
 
 ## Is the name right?
 
