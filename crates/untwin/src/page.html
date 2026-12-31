@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>untwin: which write ended the sharing</title>
+<style>
+:root{--ground:#fff;--panel:#f3f4f6;--line:#cfd4da;--text:#15181c;--muted:#555d66;--shared:#c0c7ce;--prior:#7b838c;--other:#39414a;--cause:#d9341a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:16px/1.45 "Helvetica Neue",Arial,sans-serif}
+main{width:min(1360px,100% - 40px);margin:0 auto;padding:26px 0 40px}
+.mono,.num,td.fn{font-family:"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:baseline;gap:28px;border-bottom:2px solid var(--text);padding-bottom:12px}
+.brand{font-size:27px;font-weight:700;letter-spacing:-.02em}.brand i{font-style:normal;color:var(--cause)}
+.meta{color:var(--muted);font-size:14px;margin-left:auto;text-align:right}
+h1{font-size:37px;line-height:1.16;letter-spacing:-.022em;margin:24px 0 22px;text-wrap:balance}
+.pair{display:grid;grid-template-columns:minmax(0,536px) minmax(200px,1fr) minmax(0,536px)}
+h2{font-size:17px;margin:0;font-weight:600}
+.cmd{color:var(--muted);font-size:13.5px;height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.big{font-size:42px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.big small{font-size:16px;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:8px}
+.map,.zoom{margin-top:10px;background:var(--panel);padding:12px}
+.map>div{position:relative}canvas{display:block}.map canvas,.zoom canvas{width:100%}
+.pin{position:absolute;outline:2px solid var(--text);pointer-events:none}
+.zoom p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.mid{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px}
+.mid b{font-size:60px;letter-spacing:-.035em;line-height:1}.mid span{font-size:16px;margin-top:6px}
+.mid em{font-style:normal;color:var(--muted);font-size:13.5px;margin-top:14px;line-height:1.5;max-width:180px}
+.note{color:var(--muted);font-size:14px;margin:12px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:10px 34px;margin:12px 0 30px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14.5px}
+.legend span{display:flex;align-items:center;gap:9px}
+table{width:100%;border-collapse:collapse}caption{text-align:left;font-size:21px;font-weight:600;padding-bottom:10px;letter-spacing:-.01em}
+caption small{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:10px}
+th{font-size:13.5px;text-align:left;font-weight:500;color:var(--muted);padding:6px 12px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:5px 12px 5px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+td.fn{font-size:14.5px;overflow-wrap:anywhere}td.fn button{font:inherit;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:3px 10px;cursor:pointer}
+td.fn button:hover{border-color:var(--text)}td.fn button[aria-pressed=true]{background:var(--text);color:var(--ground)}
+:focus-visible{outline:3px solid var(--cause);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:10px}.bar i{height:15px;background:var(--other);min-width:1px}
+.top .bar i{background:var(--cause)}.top td.fn{font-weight:700}.num{font-size:14.5px;white-space:nowrap}
+@media(max-width:1000px){.pair{grid-template-columns:minmax(0,1fr)}.mid{padding:26px 0}.mid em{max-width:none}h1{font-size:28px}.side{max-width:536px}th:last-child,td:last-child{display:none}}
+</style></head><body><main>
+<header><div class="brand">un<i>twin</i></div><div class="meta mono"></div></header>
+<h1></h1>
+<section class="pair"><div class="side"></div><div class="mid"></div><div class="side"></div></section>
+<p class="note"></p>
+<div class="legend"></div>
+<table><caption>First writer of every page that went private <small>in the two runs mapped above. Select a function to see only its pages.</small></caption>
+<thead><tr><th style="width:28%">Function</th><th style="width:29%"></th><th style="width:25%"></th><th>Written, but content unchanged (before)</th></tr></thead><tbody></tbody></table>
+</main><script>
+"use strict";
+const DATA=/*DATA*/null;
+const f=n=>Math.round(n).toLocaleString("en-US"),$=(s,r=document)=>r.querySelector(s);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue("--"+v).trim();
+const COLOR=["shared","prior","other","cause"].map(css);
+// Every string from the data goes in through textContent: labels and guest symbol names are not trusted.
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const B=DATA.before,A=DATA.after,C=DATA.compare,TOP=DATA.highlight,W=256;
+const cells=a=>{const o=new Uint32Array(a.total_pages);let i=0;for(const[v,n]of a.map){o.fill(v,i,i+n);i+=n}return o};
+const isTop=c=>c.kind===TOP.kind&&c.name===TOP.name;
+const groups=[{name:TOP.name,top:true,test:isTop},
+ ...["kernel copying a page","kernel clearing a page","other kernel code"].filter(n=>!(TOP.kind==="kernel"&&TOP.name===n)).map(n=>({name:n,test:c=>c.kind==="kernel"&&c.name===n})),
+ {name:"function name unknown",test:c=>c.kind==="unnamed"&&!isTop(c)},
+ {name:"other functions",test:c=>c.kind==="program"&&!isTop(c)}];
+const kind=(v,a)=>v<2?v:isTop(a.causes[v-2])?3:2;
+let selected=null;
+const visibleKind=(v,a)=>selected===null||v>1&&groups[selected].test(a.causes[v-2])?kind(v,a):0;
+
+function glyph(g,k,x,y,s){g.fillStyle=g.strokeStyle=COLOR[k];
+ if(k===0)g.fillRect(x+s*.34,y+s*.34,s*.32,s*.32);
+ else if(k===1){g.lineWidth=s*.16;g.strokeRect(x+s*.2,y+s*.2,s*.6,s*.6)}
+ else if(k===2){g.beginPath();g.moveTo(x+s*.1,y+s*.9);g.lineTo(x+s*.9,y+s*.9);g.lineTo(x+s*.9,y+s*.1);g.fill()}
+ else g.fillRect(x+s*.08,y+s*.08,s*.84,s*.84)}
+function canvas(w,h,label){const c=el("canvas"),d=2;c.width=w*d;c.height=h*d;c.setAttribute("role","img");c.setAttribute("aria-label",label);const g=c.getContext("2d");g.scale(d,d);return[c,g]}
+// The enlarged area is the 32 by 12 window of the first map that shows the most kinds of page.
+function busiest(cl,a){const rows=Math.ceil(cl.length/W);let best=[-1,0,0];
+ for(let r=0;r<=Math.max(0,rows-12);r+=2)for(let q=0;q<=W-32;q+=8){const n=[0,0,0,0];
+  for(let y=0;y<12;y++)for(let x=0;x<32;x++){const i=(r+y)*W+q+x;if(i<cl.length)n[kind(cl[i],a)]++}
+  const s=Math.min(n[3],150)+2.2*Math.min(n[2],40)+1.5*Math.min(n[1],40)+Math.min(n[0],90);if(s>best[0])best=[s,r,q]}
+ return best}
+function side(box,a,shown,win){const cl=cells(a),rows=Math.ceil(cl.length/W);box.replaceChildren(el("h2","",a.label),el("div","cmd mono",a.command||""));
+ const big=el("div","big",f(shown));big.append(el("small","","pages went private"));box.append(big);
+ const[c,g]=canvas(512,rows*2,`Map of ${a.label}: ${f(a.grown)} of ${f(a.total_pages)} pages went private`);
+ for(let i=0;i<cl.length;i++){const k=visibleKind(cl[i],a),x=i%W*2,y=Math.floor(i/W)*2;
+  g.fillStyle=COLOR[k];k>1?g.fillRect(x,y,2,2):k===1?g.fillRect(x,y,2,1):g.fillRect(x,y,1,1)}
+ const map=el("div","map"),wrap=el("div"),pin=el("div","pin");
+ pin.style.cssText=`left:${win[2]/W*100}%;top:${win[1]/rows*100}%;width:${32/W*100}%;height:${12/rows*100}%`;wrap.append(c,pin);map.append(wrap);
+ const[z,h]=canvas(512,192,"The framed area enlarged");
+ for(let y=0;y<12;y++)for(let x=0;x<32;x++){const i=(win[1]+y)*W+win[2]+x;if(i<cl.length)glyph(h,visibleKind(cl[i],a),x*16,y*16,16)}
+ const zoom=el("div","zoom");zoom.append(el("p","","The framed area enlarged, 384 pages"),z);box.append(map,zoom)}
+const sum=(a,g,key)=>a.causes.filter(g.test).reduce((s,c)=>s+c[key],0);
+function draw(){
+ const before=C?C.caused_before:B.grown,after=C?C.caused_after:A.grown,win=busiest(cells(B),B),[l,r]=document.querySelectorAll(".side");
+ side(l,B,before,win);side(r,A,after,win);
+ $("h1").textContent=DATA.title||`${B.label}: ${f(before)} pages stopped being shared. ${A.label}: ${f(after)}.`;
+ $(".meta").textContent=`${f(B.total_pages)} pages of guest memory, ${f(B.total_pages/256)} MiB`;
+ const less=before>0?(1-after/before)*100:null,mid=$(".mid");
+ mid.replaceChildren(el("b","",less===null?f(after):Math.abs(less).toFixed(1)+"%"),el("span","",less===null?"pages, from none":less>=0?"fewer":"more"),
+  el("em","",C?`medians of ${C.repeat} forks each, after taking off what an idle fork grows by itself`:"one traced run each; what an idle fork grows by itself is still in both"));
+ const arm=a=>`${f(a.median)} (${f(a.min)}–${f(a.max)})`,own=C&&(C.idle_after||C.idle);
+ $(".note").textContent=(C&&[C.before,C.after,C.idle,own].every(a=>a&&a.max>=a.min)?`Measured medians and ranges: ${arm(C.before)} before the change, ${arm(C.after)} after it. Idle forks grew by ${f(C.idle.median)} and ${f(own.median)}, which the large numbers leave out. `:"")+`Each map and the table show one traced run${C?", the one closest to the median, with idle growth still in it":""}: ${f(B.grown)} pages went private before the change and ${f(A.grown)} after it. One dot is one 4 KiB page; one row is 1 MiB, lowest address at the top.`;
+ const legend=$(".legend");legend.replaceChildren();
+ ["Still shared with the point it was forked from","Already private before the command","Written by something else","Written first by "].forEach((t,k)=>{
+  const s=el("span"),[c,g]=canvas(18,18,""),d=el("div","",t);c.style.width="18px";glyph(g,k,0,0,18);if(k===3)d.append(el("b","mono",TOP.name));s.append(c,d);legend.append(s)});
+ const heads=document.querySelectorAll("th");heads[1].textContent=`Before (${f(B.grown)} pages)`;heads[2].textContent=`After (${f(A.grown)} pages)`;
+ const rows=groups.map((g,i)=>({g,i,b:sum(B,g,"pages"),a:sum(A,g,"pages"),same:sum(B,g,"same_bytes")})).filter(x=>x.b||x.a),max=Math.max(1,...rows.flatMap(x=>[x.b,x.a]));
+ if(rows.reduce((s,x)=>s+x.b,0)!==B.grown||rows.reduce((s,x)=>s+x.a,0)!==A.grown){document.body.textContent="untwin: the table does not add up to the pages in the report";return}
+ const bar=n=>{const d=el("div","bar");if(n){const i=el("i");i.style.width=n/max*72+"%";d.append(i)}d.append(el("span","num",f(n)));return d};
+ $("tbody").replaceChildren(...rows.map(x=>{const tr=el("tr",x.g.top?"top":""),fn=el("td","fn"),b=el("button","",x.g.name);b.type="button";b.dataset.i=x.i;b.setAttribute("aria-pressed",selected===x.i);fn.append(b);
+  const tb=el("td"),ta=el("td");tb.append(bar(x.b));ta.append(bar(x.a));tr.append(fn,tb,ta,el("td","num",`${f(x.same)} of ${f(x.b)}`));return tr}))}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i;selected=selected===i?null:i;draw();$(`button[data-i="${i}"]`)?.focus()});
+draw();
+</script></body></html>

@@ -1,0 +1,7 @@
+[workspace]
+members = ["crates/untwin-core", "crates/untwin-host", "crates/untwin-trace", "crates/untwin-witness", "crates/untwin"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"

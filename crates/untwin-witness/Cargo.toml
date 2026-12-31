@@ -1,0 +1,16 @@
+[package]
+name = "untwin-witness"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+libc = "0.2"
+object = { version = "0.41", default-features = false, features = ["elf", "read_core", "std"] }
+rustix = { version = "1", features = ["fs", "param", "process", "system"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[test]]
+name = "live"
+harness = false

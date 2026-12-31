@@ -1,0 +1,17 @@
+[package]
+name = "untwin-trace"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 AND (GPL-2.0-only OR MIT)"
+
+[dependencies]
+aya = "0.16"
+aya-obj = "0.6"
+libc = "0.2"
+object = { version = "0.40", default-features = false, features = ["elf", "read", "std"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+untwin-host = { path = "../untwin-host" }
+serde_json = "1"

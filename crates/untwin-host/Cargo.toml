@@ -1,0 +1,10 @@
+[package]
+name = "untwin-host"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 AND MIT"
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
